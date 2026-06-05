@@ -1,0 +1,376 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import { getCollection } from 'astro:content';
+import { getPostsInSeries } from '../../utils/series.js';
+import MermaidRenderer from '../../components/Mermaid.jsx';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('blog');
+  return posts.map(post => ({
+    params: { slug: post.slug },
+    props: { post }
+  }));
+}
+
+const { post } = Astro.props;
+const { Content } = await post.render();
+
+// Get series information if this post is part of a series
+let seriesPosts = [];
+if (post.data.series) {
+  seriesPosts = await getPostsInSeries(post.data.series);
+}
+---
+
+<Layout title={post.data.title}>
+  <div class="min-h-screen bg-background text-foreground pt-24">
+    <div class="container mx-auto px-4 py-8">
+      <div class="max-w-4xl mx-auto">
+        <!-- Back to blog button -->
+        <div class="mb-8">
+          <a href="/blog" class="inline-flex items-center gap-2 text-primary hover:text-primary/80 transition-colors">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
+            </svg>
+            Back to Blog
+          </a>
+        </div>
+
+        <!-- Article header -->
+        <header class="mb-8">
+          <h1 class="text-4xl font-bold mb-4">{post.data.title}</h1>
+          <div class="flex items-center gap-4 text-muted mb-4">
+            <span>{post.data.date.toLocaleDateString()}</span>
+            <span>•</span>
+            <span>{post.data.readTime || '5 min read'}</span>
+            <span>•</span>
+            <span>by {post.data.author}</span>
+          </div>
+          
+          {post.data.excerpt && (
+            <p class="text-lg text-muted mb-6">{post.data.excerpt}</p>
+          )}
+          
+          <!-- Series Information -->
+          {post.data.series && (
+            <div class="mb-6">
+              <div class="flex items-center gap-2 mb-3">
+                <span class="text-sm font-medium text-primary">Series:</span>
+                <span class="text-sm text-muted">{post.data.series}</span>
+              </div>
+              {seriesPosts.length > 1 && (
+                <div class="flex flex-wrap gap-2">
+                  {seriesPosts.map((seriesPost, index) => (
+                    <a 
+                      href={`/blog/${seriesPost.slug}`}
+                      class={`px-3 py-1 text-xs rounded-full border transition-colors ${
+                        seriesPost.slug === post.slug
+                          ? 'bg-primary text-white border-primary'
+                          : 'bg-secondary border-border text-foreground hover:bg-primary/10'
+                      }`}
+                    >
+                      Part {index + 1}
+                    </a>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+          
+          <!-- Tags -->
+          {post.data.tags && post.data.tags.length > 0 && (
+            <div class="flex flex-wrap gap-2 mb-6">
+              {post.data.tags.map(tag => (
+                <span class="px-2 py-1 text-xs bg-secondary border border-border rounded-full">
+                  {tag}
+                </span>
+              ))}
+            </div>
+          )}
+
+          {post.slug === 'prompt-engineering/slide-deck' && (
+            <div class="mb-6">
+              <a
+                href="/blog/prompt-engineering/slide-deck/slides/"
+                class="inline-flex items-center gap-2 px-4 py-2 rounded-md bg-primary text-white hover:bg-primary/90 transition-colors"
+              >
+                View Slide Deck
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+                </svg>
+              </a>
+            </div>
+          )}
+        </header>
+
+        <!-- Article content -->
+        <article class="prose prose-lg prose-headings:text-foreground prose-p:text-foreground/90 prose-a:text-primary prose-a:no-underline hover:prose-a:underline prose-strong:text-foreground prose-em:text-foreground/80 prose-code:text-foreground prose-pre:bg-secondary prose-pre:border prose-pre:border-border prose-pre:rounded-lg prose-blockquote:border-l-primary prose-blockquote:bg-secondary/50 prose-blockquote:rounded-r max-w-none markdown-content">
+          <Content />
+        </article>
+
+        <!-- Mermaid component for client-side rendering -->
+        <MermaidRenderer client:only="react" />
+        
+        <!-- Client-side Mermaid rendering script -->
+        <script>
+          // Wait for the page to load and then render Mermaid diagrams
+          document.addEventListener('DOMContentLoaded', async () => {
+            // Import mermaid dynamically
+            const mermaid = await import('mermaid');
+            
+            // Initialize Mermaid
+            mermaid.default.initialize({
+              startOnLoad: false,
+              theme: 'dark',
+              themeVariables: {
+                primaryColor: '#10b981',
+                primaryTextColor: '#ffffff',
+                primaryBorderColor: '#10b981',
+                lineColor: '#6b7280',
+                secondaryColor: '#374151',
+                tertiaryColor: '#1f2937',
+                background: '#111827',
+                mainBkg: '#1f2937',
+                secondBkg: '#374151',
+                tertiaryBkg: '#4b5563',
+                nodeBkg: '#1f2937',
+                nodeBorder: '#10b981',
+                clusterBkg: '#374151',
+                clusterBorder: '#6b7280',
+                defaultLinkColor: '#6b7280',
+                titleColor: '#ffffff',
+                edgeLabelBackground: '#1f2937',
+                actorBkg: '#1f2937',
+                actorBorder: '#10b981',
+                actorTextColor: '#ffffff',
+                actorLineColor: '#6b7280',
+                signalColor: '#10b981',
+                signalTextColor: '#ffffff',
+                labelBoxBkgColor: '#1f2937',
+                labelBoxBorderColor: '#10b981',
+                labelTextColor: '#ffffff',
+                taskBkgColor: '#1f2937',
+                taskTextColor: '#ffffff',
+                taskTextLightColor: '#9ca3af',
+                taskTextOutsideColor: '#ffffff',
+                taskTextClickableColor: '#10b981',
+                activeTaskBkgColor: '#10b981',
+                activeTaskBorderColor: '#059669',
+                gridColor: '#374151',
+                section0: '#1f2937',
+                section1: '#374151',
+                section2: '#4b5563',
+                section3: '#6b7280',
+                altSection: '#1f2937',
+                activetaskBorderColor: '#059669',
+              },
+              flowchart: {
+                useMaxWidth: true,
+                htmlLabels: true,
+                curve: 'basis',
+              },
+              sequence: {
+                useMaxWidth: true,
+                wrap: true,
+              },
+              gantt: {
+                useMaxWidth: true,
+              },
+            });
+
+            // Find all code blocks that contain Mermaid syntax
+            const allCodeBlocks = document.querySelectorAll('pre code');
+            const mermaidCodeBlocks = Array.from(allCodeBlocks).filter(block => {
+              const text = block.textContent.trim();
+              return text.startsWith('flowchart') || text.startsWith('graph') || text.startsWith('sequenceDiagram') || text.startsWith('classDiagram');
+            });
+            
+            mermaidCodeBlocks.forEach(async (codeBlock, index) => {
+              const preElement = codeBlock.parentElement;
+              const mermaidCode = codeBlock.textContent;
+              
+              if (mermaidCode) {
+                try {
+                  // Create a container for the diagram
+                  const diagramContainer = document.createElement('div');
+                  diagramContainer.className = 'mermaid-diagram';
+                  diagramContainer.style.cssText = 'margin: 1rem 0; display: flex; justify-content: center; overflow: auto;';
+                  
+                  // Replace the pre element with our container
+                  preElement.parentNode.replaceChild(diagramContainer, preElement);
+                  
+                  // Render the diagram
+                  const { svg } = await mermaid.default.render(`mermaid-${Date.now()}-${index}`, mermaidCode);
+                  diagramContainer.innerHTML = svg;
+                } catch (error) {
+                  console.error('Mermaid rendering error:', error);
+                  preElement.innerHTML = `<div style="color: #ef4444; padding: 1rem; border: 1px solid #ef4444; border-radius: 0.5rem; background-color: #1f2937;">Error rendering diagram: ${error.message}</div>`;
+                }
+              }
+            });
+          });
+        </script>
+
+        <!-- Continue Reading Series -->
+        {post.data.series && seriesPosts.length > 1 && (
+          <section class="mt-16 pt-8 border-t border-border">
+            <h2 class="text-2xl font-semibold mb-6">Continue Reading: {post.data.series}</h2>
+            <div class="grid gap-4 md:grid-cols-2">
+              {seriesPosts
+                .filter(seriesPost => seriesPost.slug !== post.slug)
+                .map((seriesPost, index) => {
+                  const currentIndex = seriesPosts.findIndex(p => p.slug === post.slug);
+                  const isNext = index === currentIndex + 1;
+                  const isPrevious = index === currentIndex - 1;
+                  
+                  return (
+                    <a 
+                      href={`/blog/${seriesPost.slug}`}
+                      class="glass rounded-lg p-4 border border-border hover:border-primary transition-colors group"
+                    >
+                      <div class="flex items-center justify-between mb-2">
+                        <span class="text-sm text-primary font-medium">
+                          {isNext ? 'Next' : isPrevious ? 'Previous' : `Part ${seriesPosts.indexOf(seriesPost) + 1}`}
+                        </span>
+                        <span class="text-xs bg-primary/20 text-primary px-2 py-1 rounded-full">
+                          {seriesPost.data.readTime || '5 min read'}
+                        </span>
+                      </div>
+                      <h3 class="font-semibold text-foreground group-hover:text-primary transition-colors">
+                        {seriesPost.data.title}
+                      </h3>
+                      {seriesPost.data.subtitle && (
+                        <p class="text-sm text-muted mt-1">{seriesPost.data.subtitle}</p>
+                      )}
+                      <p class="text-sm text-muted mt-2">{seriesPost.data.excerpt}</p>
+                    </a>
+                  );
+                })}
+            </div>
+            <div class="mt-6 text-center">
+              <a 
+                href={`/blog/series/${encodeURIComponent(post.data.series)}`}
+                class="inline-flex items-center gap-2 text-primary hover:text-primary/80 transition-colors font-medium"
+              >
+                View All Parts in Series
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+                </svg>
+              </a>
+            </div>
+          </section>
+        )}
+      </div>
+    </div>
+  </div>
+</Layout>
+
+<style>
+  /* Ensure prose styles are properly applied */
+  .prose {
+    @apply text-foreground;
+  }
+  
+  /* Heading styles */
+  .prose :global(h1) {
+    @apply text-4xl font-bold text-foreground mb-6 mt-8;
+  }
+  
+  .prose :global(h2) {
+    @apply text-3xl font-semibold text-foreground mb-4 mt-8;
+  }
+  
+  .prose :global(h3) {
+    @apply text-2xl font-semibold text-foreground mb-3 mt-6;
+  }
+  
+  .prose :global(h4) {
+    @apply text-xl font-semibold text-foreground mb-3 mt-6;
+  }
+  
+  .prose :global(h5) {
+    @apply text-lg font-semibold text-foreground mb-2 mt-4;
+  }
+  
+  .prose :global(h6) {
+    @apply text-base font-semibold text-foreground mb-2 mt-4;
+  }
+  
+  /* Paragraph and text styles */
+  .prose :global(p) {
+    @apply text-foreground/90 mb-4 leading-relaxed;
+  }
+  
+  .prose :global(a) {
+    @apply text-primary hover:text-primary/80 transition-colors underline decoration-primary/30 hover:decoration-primary;
+  }
+  
+  /* Code styles */
+  .prose :global(code) {
+    @apply bg-secondary px-2 py-1 rounded text-sm font-mono text-foreground;
+  }
+  
+  .prose :global(pre) {
+    @apply bg-secondary border border-border rounded-lg p-4 overflow-x-auto mb-4;
+  }
+  
+  .prose :global(pre code) {
+    @apply bg-transparent p-0 text-foreground;
+  }
+  
+  /* Blockquote styles */
+  .prose :global(blockquote) {
+    @apply border-l-4 border-primary bg-secondary/50 p-4 rounded-r mb-4 italic;
+  }
+  
+  /* List styles */
+  .prose :global(ul),
+  .prose :global(ol) {
+    @apply text-foreground/90 mb-4 pl-6;
+  }
+  
+  .prose :global(li) {
+    @apply mb-2;
+  }
+  
+  .prose :global(ul li) {
+    @apply list-disc;
+  }
+  
+  .prose :global(ol li) {
+    @apply list-decimal;
+  }
+  
+  /* Text formatting */
+  .prose :global(strong) {
+    @apply font-semibold text-foreground;
+  }
+  
+  .prose :global(em) {
+    @apply italic text-foreground/80;
+  }
+  
+  /* Table styles */
+  .prose :global(table) {
+    @apply w-full border-collapse border border-border mb-4;
+  }
+  
+  .prose :global(th),
+  .prose :global(td) {
+    @apply border border-border p-2 text-left;
+  }
+  
+  .prose :global(th) {
+    @apply bg-secondary font-semibold;
+  }
+  
+  /* Horizontal rule */
+  .prose :global(hr) {
+    @apply border-border my-8;
+  }
+  
+  /* Image styles */
+  .prose :global(img) {
+    @apply rounded-lg max-w-full h-auto;
+  }
+</style>

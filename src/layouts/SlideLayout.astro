@@ -1,0 +1,44 @@
+---
+export interface Props {
+  title: string;
+  description?: string;
+}
+
+const { title, description = 'Slides' } = Astro.props;
+
+import '../styles/global.css';
+---
+
+<!DOCTYPE html>
+<html lang="en" class="emerald-dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="description" content={description} />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>{title}</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Fira+Code:wght@300;400;500;600&display=swap" rel="stylesheet" />
+    <slot name="head" />
+    <script is:inline>
+      // Theme initialization (reuse site-wide themes without header)
+      (function() {
+        const stored = localStorage.getItem('theme') || 'emerald-dark';
+        const root = document.documentElement;
+        const body = document.body;
+        ['light', 'dark', 'emerald-dark'].forEach(theme => {
+          root.classList.remove(theme);
+          body.classList.remove(theme);
+        });
+        root.classList.add(stored);
+        body.classList.add(stored);
+      })();
+    </script>
+  </head>
+  <body class="bg-background text-foreground font-sans antialiased">
+    <slot />
+  </body>
+  <style is:global>
+    html, body { height: 100%; }
+  </style>
+</html>
+

@@ -1,0 +1,212 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Fira+Code:wght@300;400;500;600&display=swap');
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 0 0% 4%;
+    --foreground: 0 0% 93%;
+    --card: 0 0% 6%;
+    --border: 0 0% 15%;
+    --primary: 150 100% 43%;
+    --terminal: 150 100% 43%;
+    --secondary: 0 0% 10%;
+    --muted: 0 0% 45%;
+  }
+  
+  .light {
+    --background: 0 0% 98%;
+    --foreground: 0 0% 9%;
+    --card: 0 0% 100%;
+    --border: 0 0% 90%;
+    --primary: 150 100% 43%;
+    --terminal: 150 100% 43%;
+    --secondary: 0 0% 96%;
+    --muted: 0 0% 45%;
+  }
+  
+  .dark {
+    --background: 0 0% 4%;
+    --foreground: 0 0% 93%;
+    --card: 0 0% 6%;
+    --border: 0 0% 15%;
+    --primary: 150 100% 43%;
+    --terminal: 150 100% 43%;
+    --secondary: 0 0% 10%;
+    --muted: 0 0% 45%;
+  }
+  
+  .emerald-dark {
+    --background: 203 100% 5%;
+    --foreground: 195 100% 85%;
+    --card: 204 100% 8%;
+    --border: 202 100% 15%;
+    --primary: 174 100% 45%;
+    --terminal: 174 100% 45%;
+    --secondary: 204 100% 10%;
+    --muted: 195 50% 55%;
+  }
+  
+  * {
+    @apply border-border;
+  }
+  
+  body {
+    @apply bg-background text-foreground antialiased transition-colors duration-300;
+  }
+  
+  /* Custom scrollbar */
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  
+  ::-webkit-scrollbar-track {
+    @apply bg-background;
+  }
+  
+  ::-webkit-scrollbar-thumb {
+    @apply bg-border rounded-full;
+  }
+  
+  ::-webkit-scrollbar-thumb:hover {
+    @apply bg-muted;
+  }
+  
+  /* Selection color */
+  ::selection {
+    @apply bg-primary/20 text-primary;
+  }
+}
+
+@layer utilities {
+  /* Terminal cursor effect */
+  .terminal-cursor::after {
+    content: '_';
+    @apply inline-block w-3 text-terminal animate-pulse;
+  }
+  
+  /* Gradient text */
+  .gradient-text {
+    @apply bg-gradient-to-r from-primary via-accent-blue to-accent-purple bg-clip-text text-transparent;
+  }
+  
+  /* Glass effect */
+  .glass {
+    @apply bg-card/50 backdrop-blur-md border border-border transition-colors duration-300;
+  }
+  
+  /* Glow effect */
+  .glow-border {
+    @apply relative;
+  }
+  
+  .glow-border::before {
+    content: '';
+    @apply absolute inset-0 rounded-lg opacity-0 transition-opacity duration-300;
+    background: linear-gradient(45deg, #00DC82, #3B82F6, #8B5CF6);
+    padding: 2px;
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+  }
+  
+  .glow-border:hover::before {
+    @apply opacity-100;
+  }
+  
+  /* Code block styles */
+  .code-block {
+    @apply bg-secondary rounded-lg p-4 font-mono text-sm;
+  }
+  
+  /* Typing animation */
+  .typing-text {
+    @apply overflow-hidden whitespace-nowrap border-r-4 border-terminal;
+    animation: typing 2s steps(30, end), blink-caret .75s step-end infinite;
+  }
+  
+  /* Markdown content styles */
+  .markdown-content h1,
+  .markdown-content h2,
+  .markdown-content h3,
+  .markdown-content h4,
+  .markdown-content h5,
+  .markdown-content h6 {
+    @apply font-bold text-foreground;
+  }
+  
+  .markdown-content h1 {
+    @apply text-4xl mb-6 mt-8;
+  }
+  
+  .markdown-content h2 {
+    @apply text-3xl mb-4 mt-8;
+  }
+  
+  .markdown-content h3 {
+    @apply text-2xl mb-3 mt-6;
+  }
+  
+  .markdown-content h4 {
+    @apply text-xl mb-3 mt-6;
+  }
+  
+  .markdown-content h5 {
+    @apply text-lg mb-2 mt-4;
+  }
+  
+  .markdown-content h6 {
+    @apply text-base mb-2 mt-4;
+  }
+  
+  .markdown-content p {
+    @apply mb-4 leading-relaxed text-foreground/90;
+  }
+  
+  .markdown-content a {
+    @apply text-primary hover:text-primary/80 transition-colors underline decoration-primary/30 hover:decoration-primary;
+  }
+  
+  .markdown-content code {
+    @apply bg-secondary px-2 py-1 rounded text-sm font-mono text-foreground;
+  }
+  
+  .markdown-content pre {
+    @apply bg-secondary border border-border rounded-lg p-4 overflow-x-auto mb-4;
+  }
+  
+  .markdown-content pre code {
+    @apply bg-transparent p-0;
+  }
+  
+  .markdown-content blockquote {
+    @apply border-l-4 border-primary bg-secondary/50 p-4 rounded-r mb-4 italic;
+  }
+  
+  .markdown-content ul,
+  .markdown-content ol {
+    @apply mb-4 pl-6 text-foreground/90;
+  }
+  
+  .markdown-content li {
+    @apply mb-2;
+  }
+  
+  .markdown-content ul li {
+    @apply list-disc;
+  }
+  
+  .markdown-content ol li {
+    @apply list-decimal;
+  }
+  
+  .markdown-content strong {
+    @apply font-semibold text-foreground;
+  }
+  
+  .markdown-content em {
+    @apply italic text-foreground/80;
+  }
+}
